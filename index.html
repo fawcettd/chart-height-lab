@@ -105,6 +105,9 @@ body.start #intro{display:flex}
 #intro h2{margin:0 0 8px;font-size:18px}
 #intro label{display:block;margin:16px 0 4px;font-weight:600}
 #intro input{width:100%;padding:6px 8px}
+#intro .themes{border:0;margin:12px 0 0;padding:0}
+#intro .themes label{display:inline-flex;gap:6px;margin:4px 20px 0 0;font-weight:400}
+#intro .themes input{width:auto}
 #intro .actions{display:flex;gap:8px;margin:14px 0}
 #intro .actions button{padding:6px 16px}
 button.link{border:0;background:none;padding:0;color:var(--muted);text-decoration:underline;font-size:12px}
@@ -133,6 +136,10 @@ button.link{border:0;background:none;padding:0;color:var(--muted);text-decoratio
     <p id="narrow" class="warn" hidden>This window is small. Make it larger, or use a larger screen.</p>
     <label for="who">Your name or initials</label>
     <input id="who" type="text" maxlength="40" autocomplete="off">
+    <fieldset class="themes"><legend>Screen theme</legend>
+      <label><input type="radio" name="theme" value="light"> Light</label>
+      <label><input type="radio" name="theme" value="dark"> Dark</label>
+    </fieldset>
     <div class="actions"><button id="introstart" class="primary">Start test</button><button id="introreport" hidden>Show last test report</button></div>
     <button id="organiser" class="link">Settings for the test organiser</button>
   </div>
@@ -482,7 +489,11 @@ var results = load();
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(results)); }catch(e){} }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;} return a; }
 var practiceCount=0, queue=[], total=0, done=0, session=[], meta=null, participant=false;
+function isDark(){ var t=document.documentElement.dataset.theme;
+  return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches; }
+function syncThemeChoice(){ var el=document.querySelector('input[name=theme][value='+(isDark()?'dark':'light')+']'); if(el) el.checked=true; }
 function intro(show){
+  syncThemeChoice();
   document.body.classList.toggle('start',show);
   document.querySelector('aside').inert=show; document.querySelector('main').inert=show;
   $('introreport').hidden=!report; $('narrow').hidden=innerWidth>=1000;
@@ -506,6 +517,7 @@ function buildReport(complete){
     'Status: '+(complete?'complete':'stopped')+' ('+session.length+' of '+total+' trials)',
     'Date: '+meta.at,
     'Screen: '+screen.width+'x'+screen.height+', window: '+meta.win+', pixel ratio: '+meta.ratio,
+    'Theme: '+meta.theme,
     'Chart width: '+meta.width+' px, scale: 0-'+AXIS_MAX+' m, Y tick: '+meta.tick+' px',
     'Near-miss gap: '+NEAR+' m, tolerance: read '+TOL.read+' m, start '+TOL.start+' min',
     '', ''].join('\n');
@@ -588,7 +600,7 @@ function startTest(){
   practiceCount=types.length;
   queue=types.map(function(t,k){ return {h:180,type:t,practice:k+1}; }).concat(queue);
   meta={who:$('who').value.trim()||anonymous, at:new Date().toISOString(), win:innerWidth+'x'+innerHeight,
-    ratio:window.devicePixelRatio, tick:num('tick'), width:0};
+    ratio:window.devicePixelRatio, theme:isDark()?'dark':'light', tick:num('tick'), width:0};
   current=null; document.body.classList.add('tasking','hide-panel'); ready();
 }
 function bar(text,kicker){
@@ -656,7 +668,7 @@ function answer(value,ok,err){
     bar(msg,label(q)); button('Continue',ready,true).focus(); stopButton(); return;
   }
   done++;
-  var entry={participant:meta.who, n:done, trial:q.type, height_px:q.h, correct:ok?1:0, error:err,
+  var entry={participant:meta.who, theme:meta.theme, n:done, trial:q.type, height_px:q.h, correct:ok?1:0, error:err,
     seconds:((performance.now()-q.t0)/1000).toFixed(2), answer:value, truth:q.truth, at:new Date().toISOString()};
   results.push(entry); session.push(entry); save(); summary(); ready();
 }
@@ -706,6 +718,10 @@ $('introstart').onclick=function(){
 };
 $('start').onclick=function(){ participant=false; startTest(); };
 $('introreport').onclick=showReport;
+document.querySelectorAll('input[name=theme]').forEach(function(el){
+  el.onchange=function(){ document.documentElement.dataset.theme=el.value; render(); };
+});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',syncThemeChoice);
 $('organiser').onclick=function(){ participant=false; intro(false); render(); };
 $('tointro').onclick=function(){ intro(true); };
 addEventListener('resize',function(){ $('narrow').hidden=innerWidth>=1000; });
