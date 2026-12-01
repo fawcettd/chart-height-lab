@@ -195,7 +195,7 @@ button.link{border:0;background:none;padding:0;color:var(--muted);text-decoratio
       <option value="custom">Custom</option></select></label>
     <label>Width <input id="vw" type="number" value="1920" min="360" step="10"></label>
     <label>Height <input id="vh" type="number" value="950" min="300" step="10"></label>
-    <label>App header and toolbar <input id="chrome" type="number" value="112" min="0" step="4"></label>
+    <label>App header and toolbar <input id="chrome" type="number" value="385" min="0" step="1"></label>
     <p class="help">Width and height are the browser content area. For presets, the height is the screen height minus an estimated 130 px. Test at 100% zoom.</p>
   </fieldset>
   <fieldset><legend>Stack</legend>
@@ -811,10 +811,10 @@ SERIES.forEach(function(s){
   l.append(c,document.createTextNode(' '+s.name)); $('series').append(l);
 });
 function modeUI(){
-  $('max').disabled=$('fill').checked;
   var fixed=$('mode').value==='fixed';
   document.querySelectorAll('.a').forEach(function(e){e.style.display=fixed?'none':'';});
   document.querySelectorAll('.f').forEach(function(e){e.style.display=fixed?'':'none';});
+  if ($('fill').checked) $('max').closest('label').style.display='none';
 }
 function refresh(){ if (task || queue.length) return; modeUI(); render(); }
 ['mode','min','max','fixed','weights','fill','range','axis','tick','head','gap','thresholds','bands','chrome'].forEach(function(id){
