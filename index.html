@@ -99,6 +99,9 @@ dialog .body{padding:12px 16px}
 dialog textarea{height:220px;font:12px "IBM Plex Mono",monospace;white-space:pre;resize:vertical}
 dialog footer{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--border)}
 #copystate{margin-right:auto}
+.explain b{display:block;color:var(--text);margin-top:8px}
+.explain ul{margin:2px 0 0;padding-left:18px}
+.explain li{margin:2px 0}
 #intro{position:fixed;inset:0;z-index:20;background:var(--page);overflow:auto;display:none;padding:24px 16px}
 body.start #intro{display:flex}
 #intro .panel{width:min(560px,100%);margin:auto;background:var(--surface);border:1px solid var(--border);border-radius:2px;padding:20px 24px;font-size:14px}
@@ -156,7 +159,27 @@ button.link{border:0;background:none;padding:0;color:var(--muted);text-decoratio
     <div class="checks">
       <label class="a"><input id="weights" type="checkbox" checked> Weight height by chart type</label>
     </div>
-    <p class="help">Heights are in CSS px. Plot height is the data area only. With weights on, min and max apply to a level or flow chart. Rainfall gets 60%, pump current, pressure and ammonia get 80%.</p>
+    <div class="help explain">
+      <b>Adaptive (proposed)</b>
+      <ul>
+        <li>Chart height changes with the screen height.</li>
+        <li>Plot height stays between the minimum and maximum.</li>
+        <li>If the charts do not fit at the minimum, the user scrolls.</li>
+        <li>With weights on, the limits apply to level and flow charts. Rainfall gets 60%. Pump current, pressure and ammonia get 80%.</li>
+        <li>Pump run state stays at 36 px.</li>
+      </ul>
+      <b>Fixed (current)</b>
+      <ul>
+        <li>All charts have the same plot height. The default is 400 px.</li>
+        <li>Height does not change with the screen size.</li>
+        <li>The user usually scrolls to see all charts.</li>
+      </ul>
+      <b>Units</b>
+      <ul>
+        <li>Heights are in CSS px.</li>
+        <li>Plot height is the data area only.</li>
+      </ul>
+    </div>
   </fieldset>
   <fieldset><legend>Screen</legend>
     <label>Viewport <select id="preset">
