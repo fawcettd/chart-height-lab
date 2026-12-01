@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart Height Lab</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Token block. The --bs-* values are brand colours.
+   The --ui-* values are PLACEHOLDERS: replace with the real tokens.css. */
+:root{
+  --bs-primary:#231edc; --bs-danger:#D72850; --bs-warning:#FF6100;
+  --ui-light-neutral-100:#ffffff; --ui-light-neutral-200:#f5f6f8; --ui-light-neutral-300:#eceef2;
+  --ui-light-neutral-400:#dde0e6; --ui-light-neutral-600:#b4b9c4; --ui-light-neutral-900:#5b616e; --ui-light-neutral-1200:#171a21;
+  --ui-dark-neutral-0:#0e1014; --ui-dark-neutral-100:#15181e; --ui-dark-neutral-200:#1c2028; --ui-dark-neutral-400:#2d323d;
+  --ui-dark-neutral-600:#474e5c; --ui-dark-neutral-900:#a2a9b8; --ui-dark-neutral-1200:#eceef2;
+  --ui-blue-500:#4d9bff; --ui-blue-700:#0a66d6;
+  --ui-blue-alpha-100:rgba(10,102,214,.10); --ui-red-alpha-200:rgba(215,40,80,.18);
+  --page:var(--ui-light-neutral-200); --surface:var(--ui-light-neutral-100); --sunken:var(--ui-light-neutral-300);
+  --border:var(--ui-light-neutral-400); --border-strong:var(--ui-light-neutral-600);
+  --text:var(--ui-light-neutral-1200); --muted:var(--ui-light-neutral-900);
+  --data:var(--ui-blue-700); --band-storm:var(--ui-blue-alpha-100); --band-spill:var(--ui-red-alpha-200); --accent:var(--bs-primary); --on-accent:var(--ui-light-neutral-100);
+  --backdrop:var(--ui-dark-alpha-600);
+  --ui-dark-alpha-600:rgba(14,16,20,.6);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:var(--ui-dark-neutral-0); --surface:var(--ui-dark-neutral-100); --sunken:var(--ui-dark-neutral-200);
+  --border:var(--ui-dark-neutral-400); --border-strong:var(--ui-dark-neutral-600);
+  --text:var(--ui-dark-neutral-1200); --muted:var(--ui-dark-neutral-900);
+  --data:var(--ui-blue-500); --accent:var(--ui-blue-500); --on-accent:var(--ui-dark-neutral-0); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --page:var(--ui-dark-neutral-0); --surface:var(--ui-dark-neutral-100); --sunken:var(--ui-dark-neutral-200);
+  --border:var(--ui-dark-neutral-400); --border-strong:var(--ui-dark-neutral-600);
+  --text:var(--ui-dark-neutral-1200); --muted:var(--ui-dark-neutral-900);
+  --data:var(--ui-blue-500); --accent:var(--ui-blue-500); --on-accent:var(--ui-dark-neutral-0); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--text);font:13px/1.4 "IBM Plex Sans",system-ui,sans-serif;display:flex;height:100vh;overflow:hidden}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+aside{width:284px;flex:none;overflow:auto;background:var(--surface);border-right:1px solid var(--border);padding:12px}
+body.hide-panel aside{display:none}
+h1{font-size:15px;margin:0 0 10px}
+fieldset{border:0;border-top:1px solid var(--border);margin:0;padding:8px 0 10px}
+legend{font-weight:600;padding:0 6px 0 0}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}
+input,select,button,textarea{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border-strong);border-radius:2px;padding:3px 6px}
+input[type=number]{width:84px;font-family:"IBM Plex Mono",monospace;text-align:right}
+input[type=text]{width:130px;font-family:"IBM Plex Mono",monospace}
+select{max-width:150px}
+button{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.checks label{justify-content:flex-start}
+.help{color:var(--muted);font-size:12px;margin:4px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+#metrics{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--border);background:var(--surface);align-items:stretch}
+.metric{padding:6px 14px;border-right:1px solid var(--border)}
+.metric b{display:block;font:500 16px "IBM Plex Mono",monospace}
+.metric span{color:var(--muted);font-size:11px}
+#metrics button{margin:auto 10px auto auto}
+#taskbar{display:none;gap:12px 16px;align-items:center;flex-wrap:wrap;padding:16px 20px;background:var(--accent);color:var(--on-accent)}
+#taskbar.on{display:flex}
+#taskbar .prompt{flex-basis:100%}
+#taskbar .kicker{display:block;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+#taskbar .question{display:block;font-size:22px;font-weight:600;line-height:1.35}
+#taskbar input,#taskbar button{font-size:18px;padding:8px 18px;min-height:44px}
+#taskbar input{width:180px;font-family:"IBM Plex Mono",monospace;border:2px solid var(--on-accent)}
+#taskbar button{background:transparent;color:var(--on-accent);border:2px solid var(--on-accent)}
+#taskbar button.primary{background:var(--on-accent);color:var(--accent);font-weight:600}
+#taskbar :focus-visible{outline:3px solid var(--on-accent);outline-offset:3px}
+#stage{flex:1;overflow:auto;padding:12px}
+#frame{border:1px solid var(--border-strong);background:var(--page);overflow:auto;position:relative}
+#appchrome{background:repeating-linear-gradient(135deg,var(--sunken) 0 8px,var(--surface) 8px 16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+#stack{padding:0 8px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:2px;margin-top:var(--gap)}
+.card header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 10px;overflow:hidden;white-space:nowrap}
+.card header strong{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.card header .readout{color:var(--muted)}
+.card .host{touch-action:pan-y}
+#axisbar{position:sticky;bottom:0;background:var(--surface);border:1px solid var(--border-strong);margin-top:var(--gap);z-index:5}
+body.tasking #appchrome{display:none}
+body.tasking #frame{margin:0 auto;padding:0 8px 8px}
+#results{margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:2px;padding:10px;max-width:900px}
+#results h2{font-size:13px;margin:0 0 6px}
+table{border-collapse:collapse;width:100%;margin-bottom:8px}
+th,td{border-bottom:1px solid var(--border);padding:3px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+textarea{width:100%;height:90px}
+body.tasking #metrics,body.tasking #results{display:none}
+dialog{width:min(620px,94vw);padding:0;color:var(--text);background:var(--surface);border:1px solid var(--border-strong);border-radius:2px}
+dialog::backdrop{background:var(--backdrop)}
+dialog h2{font-size:15px;margin:0;padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+dialog .body{padding:12px 16px}
+dialog textarea{height:220px;font:12px "IBM Plex Mono",monospace;white-space:pre;resize:vertical}
+dialog footer{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--border)}
+#copystate{margin-right:auto}
+#intro{position:fixed;inset:0;z-index:20;background:var(--page);overflow:auto;display:none;padding:24px 16px}
+body.start #intro{display:flex}
+#intro .panel{width:min(560px,100%);margin:auto;background:var(--surface);border:1px solid var(--border);border-radius:2px;padding:20px 24px;font-size:14px}
+#intro h2{margin:0 0 8px;font-size:18px}
+#intro label{display:block;margin:16px 0 4px;font-weight:600}
+#intro input{width:100%;padding:6px 8px}
+#intro .actions{display:flex;gap:8px;margin:14px 0}
+#intro .actions button{padding:6px 16px}
+button.link{border:0;background:none;padding:0;color:var(--muted);text-decoration:underline;font-size:12px}
+.warn{border:2px solid var(--bs-warning);padding:8px 10px}
+#err{display:none;margin:12px;padding:10px;border:2px solid var(--bs-danger)}
+@media (max-width:760px){body{display:block;overflow:auto;height:auto}aside{width:auto;border-right:0}main{height:90vh}}
+</style>
+</head>
+<body class="start">
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="introtitle">
+  <div class="panel">
+    <h2 id="introtitle">Chart reading test</h2>
+    <p>This test helps us to find a good height for charts. We test the charts, not you.</p>
+    <ol>
+      <li>Use a laptop or desktop monitor.</li>
+      <li>Set the browser zoom to 100% and make the window as large as possible.</li>
+      <li>Complete the tasks. Work at your normal speed and be accurate.</li>
+      <li>At the end, select <b>Copy results</b> and paste the text into a chat to the person who sent you this test.</li>
+    </ol>
+    <p>You see one chart at a time. Charts have different heights. There are two types of task:</p>
+    <ul>
+      <li><b>Find the spill:</b> select the point where the level first goes above the spill line.</li>
+      <li><b>Read a value:</b> type the level at the solid line marked READ HERE.</li>
+    </ul>
+    <p>You do 2 practice tasks, then 12 tasks. The test takes approximately 3 minutes. If you are not sure, give your best answer.</p>
+    <p id="narrow" class="warn" hidden>This window is small. Make it larger, or use a larger screen.</p>
+    <label for="who">Your name or initials</label>
+    <input id="who" type="text" maxlength="40" autocomplete="off">
+    <div class="actions"><button id="introstart" class="primary">Start test</button><button id="introreport" hidden>Show last test report</button></div>
+    <button id="organiser" class="link">Settings for the test organiser</button>
+  </div>
+</div>
+
+<aside>
+  <h1>Chart Height Lab</h1>
+  <div class="row"><button id="tointro">Show start screen</button></div>
+  <fieldset><legend>Height rule</legend>
+    <label>Mode <select id="mode"><option value="adaptive">Adaptive (proposed)</option><option value="fixed">Fixed (current)</option></select></label>
+    <label class="a">Min plot height <input id="min" type="number" value="120" min="30" max="600" step="10"></label>
+    <label class="a">Max plot height <input id="max" type="number" value="280" min="40" max="900" step="10"></label>
+    <label class="f">Fixed plot height <input id="fixed" type="number" value="400" min="80" max="900" step="10"></label>
+    <div class="checks">
+      <label class="a"><input id="weights" type="checkbox" checked> Weight height by chart type</label>
+    </div>
+    <p class="help">Heights are in CSS px. Plot height is the data area only. With weights on, min and max apply to a level or flow chart. Rainfall gets 60%, pump current, pressure and ammonia get 80%.</p>
+  </fieldset>
+  <fieldset><legend>Screen</legend>
+    <label>Viewport <select id="preset">
+      <option value="window" selected>This window</option>
+      <option value="1366x638">Screen 1366×768</option>
+      <option value="1440x770">Screen 1440×900</option>
+      <option value="1536x734">Screen 1536×864</option>
+      <option value="1920x950">Screen 1920×1080</option>
+      <option value="2560x1310">Screen 2560×1440</option>
+      <option value="custom">Custom</option></select></label>
+    <label>Width <input id="vw" type="number" value="1920" min="360" step="10"></label>
+    <label>Height <input id="vh" type="number" value="950" min="300" step="10"></label>
+    <label>App header and toolbar <input id="chrome" type="number" value="112" min="0" step="4"></label>
+    <p class="help">Width and height are the browser content area. For presets, the height is the screen height minus an estimated 130 px. Test at 100% zoom.</p>
+  </fieldset>
+  <fieldset><legend>Stack</legend>
+    <div class="checks" id="series"></div>
+    <label>Time range <select id="range"><option value="1">24 hours</option><option value="2" selected>48 hours</option><option value="7">7 days</option><option value="30">30 days</option></select></label>
+    <label>Time axis <select id="axis"><option value="sticky">Sticky, shared</option><option value="last">Last chart only</option><option value="each">Each chart</option></select></label>
+    <label>Y tick spacing <input id="tick" type="number" value="40" min="16" max="120" step="4"></label>
+    <label>Card header <input id="head" type="number" value="28" min="18" max="64" step="2"></label>
+    <label>Gap between cards <input id="gap" type="number" value="8" min="0" max="32" step="2"></label>
+    <div class="checks"><label><input id="thresholds" type="checkbox" checked> Show thresholds</label><label><input id="bands" type="checkbox" checked> Show event bands</label></div>
+  </fieldset>
+  <fieldset><legend>User test</legend>
+    <label>Min heights to test <input id="levels" type="text" value="90,120,150,180"></label>
+    <label>Read tasks per height <input id="reps" type="number" value="2" min="0" max="5" step="1"></label>
+    <label>Spill tasks per height <input id="spills" type="number" value="1" min="0" max="5" step="1"></label>
+    <p class="help">Tasks show in random order, after one practice task of each type. The test uses one level chart at a fixed width.</p>
+    <div class="row"><button id="start" class="primary">Start test</button></div>
+    <details><summary>How the test works</summary>
+      <p><b>Question:</b> What is the shortest plot height at which people still do these tasks well?</p>
+      <p><b>Find the spill:</b> Three events look similar. Only one goes above the spill line. Select its start.</p>
+      <p><b>Read:</b> Estimate the level at the solid READ HERE line.</p>
+    </details>
+  </fieldset>
+  <fieldset><legend>Handoff</legend>
+    <div class="row"><button id="copycfg">Copy developer code</button><button id="theme">Light / dark</button></div>
+  </fieldset>
+</aside>
+<main>
+  <div id="metrics" aria-live="polite"></div>
+  <div id="taskbar" role="status"></div>
+  <div id="err">Highcharts did not load. Check the connection to cdn.jsdelivr.net, then reload.</div>
+  <div id="stage">
+    <div id="frame"><div id="appchrome"></div><div id="stack"></div></div>
+    <section id="results">
+      <h2>Test results</h2>
+      <div id="summary"></div>
+      <div class="row"><button id="again" hidden>Show last test report</button><button id="copycsv">Copy CSV</button><button id="clear">Clear results</button></div>
+      <textarea id="out" hidden aria-label="Copy output"></textarea>
+    </section>
+  </div>
+</main>
+
+<dialog id="done" aria-labelledby="donetitle">
+  <h2><span id="donetitle">Test complete</span><button id="closex" aria-label="Close">×</button></h2>
+  <div class="body">
+    <p id="donetext"></p>
+    <textarea id="report" readonly aria-label="Test results"></textarea>
+  </div>
+  <footer><span id="copystate" role="status"></span><button id="close2">Close</button><button id="copyreport" class="primary">Copy results</button></footer>
+</dialog>
+
+<script id="rule">
+/* Pure sizing rule. No DOM access, so developers can copy it.
+   charts: [{weight:number, fixedPlot?:number}] */
+function computeHeights(o){
+  var M = {top:8, axis:28, noAxis:6};
+  var n = o.charts.length;
+  var bottoms = o.charts.map(function(c,i){
+    return (o.axis==='each' || (o.axis==='last' && i===n-1)) ? M.axis : M.noAxis; });
+  var costs = bottoms.map(function(b){ return o.head + 2 + o.gap + M.top + b; });
+  var sticky = (o.axis==='sticky' && n) ? M.axis + 2 + o.gap : 0;
+  var avail = o.viewport - o.chrome - sticky;
+  var plots, scale = null, fixedSum = 0, weightSum = 0, costSum = 0;
+  if (o.mode==='fixed'){
+    plots = bottoms.map(function(){ return o.fixed; });
+  } else {
+    o.charts.forEach(function(c){
+      if (c.fixedPlot) fixedSum += c.fixedPlot; else weightSum += o.weights ? c.weight : 1; });
+    costSum = costs.reduce(function(a,b){return a+b;},0);
+    var flex = avail - fixedSum - costSum;
+    var max = Math.max(o.min, o.max);
+    scale = weightSum ? Math.min(max, Math.max(o.min, flex / weightSum)) : 0;
+    plots = o.charts.map(function(c){
+      return c.fixedPlot || Math.floor(scale * (o.weights ? c.weight : 1)); });
+  }
+  var used = 0, visible = 0;
+  var rows = plots.map(function(p,i){
+    var chart = p + M.top + bottoms[i];
+    used += o.gap + o.head + 2 + chart;
+    if (used <= avail) visible++;
+    return {plot:p, chart:chart, bottom:bottoms[i]};
+  });
+  return {rows:rows, reserved:o.viewport-avail+(fixedSum||0)+(costSum||0), weightSum:weightSum||0, top:M.top, axisHeight:M.axis, scale:scale, available:avail, used:used,
+          visible:visible, overflow:Math.max(0, used - avail)};
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/accessibility.js"></script>
+<script id="clamp">
+/* CSS height for one chart container. --area is the height of the screen area. */
+function chartCss(o, L, s, i, area){
+  var extra = L.top + L.rows[i].bottom;
+  if (o.mode==='fixed') return (o.fixed + extra)+'px';
+  if (s.fixedPlot) return (s.fixedPlot + extra)+'px';
+  var w = o.weights ? s.weight : 1, sum = +L.weightSum.toFixed(2);
+  return 'calc(clamp('+o.min+'px, ('+area+' - '+L.reserved+'px) / '+sum+', '+Math.max(o.min,o.max)+'px) * '+w+' + '+extra+'px)';
+}
+</script>
+<script>
+(function(){
+var $ = function(id){ return document.getElementById(id); };
+if (!window.Highcharts){ $('err').style.display='block'; return; }
+
+var SERIES = [
+  {id:'rain',    name:'Rainfall',           unit:'mm/h', weight:0.6, dp:1, type:'column', on:true},
+  {id:'level',   name:'Wet well level',  unit:'m',    weight:1,   dp:3, type:'line',   on:true},
+  {id:'flow',    name:'Flow rate',          unit:'l/s',  weight:1,   dp:1, type:'line',   on:true},
+  {id:'current', name:'Pump current',       unit:'A',    weight:0.8, dp:1, type:'line',   on:true},
+  {id:'state',   name:'Pump run state',     unit:'',     weight:0,   dp:0, type:'area',   on:true, fixedPlot:36},
+  {id:'press',   name:'Rising main pressure',unit:'bar', weight:0.8, dp:2, type:'line',   on:false},
+  {id:'nh4',     name:'Ammonia',            unit:'mg/l', weight:0.8, dp:2, type:'line',   on:false},
+  {id:'d2',      name:'Downstream level',   unit:'m',    weight:1,   dp:3, type:'line',   on:false}
+];
+var current = null, charts = [], axisChart = null, cache = {}, layout = null, task = null;
+var T0 = Date.UTC(2026,10,27,0,0);
+
+function rng(seed){ return function(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }; }
+function data(days){
+  if (cache[days]) return cache[days];
+  var step = (days>7?30:5)*60000, n = Math.round(days*864e5/step), r = rng(11+days);
+  var out = {}; SERIES.forEach(function(s){ out[s.id]=[]; });
+  var lvl=0.35, run=0, storm=0, p=step/(14*36e5);
+  for (var i=0;i<n;i++){
+    var t=T0+i*step, h=(t/36e5)%24, dt=step/300000;
+    if (r()<p || i===Math.round(n*0.55)) storm = 4+r()*14;
+    storm *= Math.pow(0.95,dt); if (storm<0.3) storm=0;
+    var rain = storm ? Math.max(0, storm*(0.5+r())) : 0;
+    var base = 0.35+0.12*Math.sin((h-7)/24*2*Math.PI);
+    lvl += (base + rain*0.1 - lvl) * Math.min(1, 0.07*dt);
+    var level = Math.max(0.05, lvl + (r()-0.5)*0.02);
+    if (level>0.7) run=1; else if (level<0.45) run=0;
+    var flow = Math.max(0, 14+level*52 + run*18 + (r()-0.5)*5);
+    out.rain.push([t,+rain.toFixed(1)]);
+    out.level.push([t,+level.toFixed(3)]);
+    out.flow.push([t,+flow.toFixed(1)]);
+    out.current.push([t,+(run?22+(r()-0.5)*2.4:0.4+r()*0.3).toFixed(1)]);
+    out.state.push([t,run]);
+    out.press.push([t,+(0.6+run*2.1+(r()-0.5)*0.12).toFixed(2)]);
+    out.nh4.push([t,+Math.max(0.1,3.2-level*1.8+Math.sin(h/4)*0.4+(r()-0.5)*0.3).toFixed(2)]);
+    out.d2.push([t,+Math.max(0.05,level*0.8+(r()-0.5)*0.025).toFixed(3)]);
+  }
+  return (cache[days]=out);
+}
+
+/* Contiguous periods where test(value) is true. Short breaks are joined. */
+function periods(d,test,joinMs,minMs){
+  var out=[], cur=null;
+  d.forEach(function(p){
+    if (!test(p[1])) return;
+    if (cur && p[0]-cur[1]<=joinMs) cur[1]=p[0]; else { cur=[p[0],p[0]]; out.push(cur); }
+  });
+  return out.filter(function(x){return x[1]-x[0]>=minMs;});
+}
+function eventBands(s){
+  if (!$('bands').checked) return [];
+  var all=data(+$('range').value), labelled=s.id==='rain'||s.id==='level';
+  var make=function(list,name,token,show){ return list.map(function(x){ return {from:x[0],to:x[1],color:css(token),zIndex:0,
+    label:{text:show?name:'',align:'left',x:2,y:11,style:{color:css('--text'),fontSize:'10px'}}}; }); };
+  var out=make(periods(all.rain,function(v){return v>=1;},36e5,18e5),'Storm','--band-storm',s.id==='rain');
+  if (labelled && s.id==='level') out=out.concat(make(periods(all.level,function(v){return v>=1.2;},18e5,0),'Spill','--band-spill',true));
+  return out;
+}
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function num(id){ var el=$(id), v=parseFloat(el.value); if(isNaN(v)) v=parseFloat(el.defaultValue);
+  return Math.min(+el.max||1e5, Math.max(+el.min||0, v)); }
+function selected(){ return SERIES.filter(function(s){return s.on;}); }
+function settings(override){
+  var win = $('preset').value==='window';
+  var o = {mode:$('mode').value, min:num('min'), max:num('max'), fixed:num('fixed'), weights:$('weights').checked,
+    axis:$('axis').value, head:num('head'), gap:num('gap'), chrome:num('chrome'),
+    viewport: win ? Math.max(300,$('stage').clientHeight-26) : num('vh'),
+    width: win ? $('stage').clientWidth-24 : num('vw'),
+    charts:selected()};
+  if (override){ o.mode='adaptive'; o.min=override; o.max=override; o.override=override; }
+  return o;
+}
+function fmtTime(t){ return Highcharts.dateFormat('%e %b %H:%M', t); }
+
+function options(s, row, d, o){
+  var ink=css('--muted'), grid=css('--border'), line=css('--data');
+  var showX = row.bottom>10, th=[];
+  if ($('thresholds').checked && s.id==='level') th=[[1.2,'Spill 1.200','--bs-danger'],[0.9,'High 0.900','--bs-warning']];
+  var isState = s.id==='state';
+  var max = 0; d.forEach(function(p){ if(p[1]>max) max=p[1]; });
+  th.forEach(function(x){ max=Math.max(max,x[0]); });
+  return {
+    chart:{type:s.type, animation:false, backgroundColor:'transparent',
+      spacing:[0,0,0,0], marginTop:layout.top, marginBottom:row.bottom, marginLeft:60, marginRight:16,
+      style:{fontFamily:'"IBM Plex Mono",monospace'}, zooming:document.body.classList.contains('tasking')?{}:{type:'x'}},
+    title:{text:null}, credits:{enabled:false}, legend:{enabled:false}, tooltip:{enabled:false},
+    time:{useUTC:true},
+    accessibility:{description:s.name+(s.unit?' in '+s.unit:'')+' over time.'},
+    xAxis:{type:'datetime', min:d[0][0], max:d[d.length-1][0], lineColor:css('--border-strong'), tickColor:grid,
+      plotBands:eventBands(s), tickLength:showX?5:0, gridLineWidth:1, gridLineColor:grid, tickPixelInterval:120,
+      labels:{enabled:showX, style:{color:ink,fontSize:'11px'}},
+      events:{afterSetExtremes:function(e){ if(e.trigger!=='sync') syncZoom(this.chart,e.min,e.max); }}},
+    yAxis:{title:{text:null}, gridLineColor:grid, min:0, max:isState?1:undefined, softMax:max,
+      endOnTick:!isState, maxPadding:0.04, tickPixelInterval:o.tick,
+      tickPositions:isState?[0,1]:undefined,
+      labels:{style:{color:ink,fontSize:'11px'},
+        formatter:isState?function(){return this.value?'On':'Off';}:undefined},
+      plotLines:th.map(function(x){ return {value:x[0],color:css(x[2]),width:1,dashStyle:'Dash',zIndex:3,
+        label:{text:x[1],align:'right',x:-4,y:-3,style:{color:css('--text'),fontSize:'10px'}}}; })},
+    plotOptions:{series:{animation:false, color:line, lineWidth:1.5, marker:{enabled:false,states:{hover:{enabled:false}}},
+        states:{hover:{enabled:false},inactive:{enabled:false}}, enableMouseTracking:true, turboThreshold:0},
+      column:{pointPadding:0,groupPadding:0,borderWidth:0}, area:{step:'left',fillOpacity:0.3}},
+    series:[{name:s.name, data:d.map(function(p){return p.slice();})}]
+  };
+}
+
+function destroy(){
+  charts.forEach(function(c){ c.chart.destroy(); }); charts=[];
+  if (axisChart){ axisChart.destroy(); axisChart=null; }
+  $('stack').innerHTML='';
+}
+function render(override, mutate){
+  destroy();
+  var o = settings(override); o.tick = num('tick');
+  layout = computeHeights(o);
+  $('frame').style.width=o.width+'px'; $('frame').style.height=o.viewport+'px';
+  $('appchrome').style.height=o.chrome+'px';
+  $('appchrome').textContent='App header and toolbar: '+o.chrome+' px';
+  document.documentElement.style.setProperty('--gap',o.gap+'px');
+  $('frame').style.setProperty('--area',o.viewport+'px');
+  var all = data(+$('range').value);
+  o.charts.forEach(function(s,i){
+    var row=layout.rows[i], card=document.createElement('div'); card.className='card';
+    var h=document.createElement('header'); h.style.height=o.head+'px';
+    var title=document.createElement('strong'); title.textContent=s.name+(s.unit?' ('+s.unit+')':'');
+    var read=document.createElement('span'); read.className='readout mono';
+    var last=all[s.id][all[s.id].length-1];
+    h.append(title,read);
+    var host=document.createElement('div'); host.className='host';
+    host.style.height=chartCss(o,layout,s,i,'var(--area)');
+    card.append(h,host); $('stack').append(card);
+    var d=all[s.id].map(function(p){return p.slice();});
+    if (mutate) mutate(s,d);
+    var c={s:s,data:d,card:card,host:host,read:read};
+    c.chart=Highcharts.chart(host,options(s,row,d,o));
+    charts.push(c);
+    readout(c,last[0]);
+    host.addEventListener('pointermove',function(e){ hover(c,e); });
+  });
+  if (o.axis==='sticky' && charts.length){
+    var bar=document.createElement('div'); bar.id='axisbar'; $('stack').append(bar);
+    var d=charts[0].data;
+    axisChart=Highcharts.chart(bar,{chart:{height:layout.axisHeight,backgroundColor:'transparent',animation:false,
+        spacing:[0,0,0,0],margin:[0,16,layout.axisHeight-2,60],style:{fontFamily:'"IBM Plex Mono",monospace'}},
+      title:{text:null},credits:{enabled:false},legend:{enabled:false},tooltip:{enabled:false},
+      accessibility:{enabled:false},time:{useUTC:true},
+      xAxis:{type:'datetime',min:d[0][0],max:d[d.length-1][0],tickPixelInterval:120,lineColor:css('--border-strong'),
+        tickColor:css('--border-strong'),labels:{style:{color:css('--muted'),fontSize:'11px'}}},
+      yAxis:{visible:false},series:[{data:[[d[0][0],null],[d[d.length-1][0],null]],showInLegend:false}]});
+  }
+  current=o; metrics(o);
+}
+/* Window resize: change one CSS variable. CSS recalculates the heights. */
+function resize(){
+  if (!current || !charts.length) return;
+  var o=settings(current.override); o.tick=num('tick');
+  layout=computeHeights(o); current=o;
+  $('frame').style.width=o.width+'px'; $('frame').style.height=o.viewport+'px';
+  $('frame').style.setProperty('--area',o.viewport+'px');
+  charts.forEach(function(c){ c.chart.reflow(); });
+  if (axisChart) axisChart.reflow();
+  metrics(o);
+}
+function syncZoom(src,min,max){
+  charts.map(function(c){return c.chart;}).concat(axisChart?[axisChart]:[]).forEach(function(ch){
+    if (ch!==src) ch.xAxis[0].setExtremes(min,max,true,false,{trigger:'sync'}); });
+}
+function nearest(d,t){ var lo=0,hi=d.length-1; while(hi-lo>1){var m=(lo+hi)>>1; if(d[m][0]<t) lo=m; else hi=m;}
+  return t-d[lo][0] < d[hi][0]-t ? d[lo] : d[hi]; }
+function readout(c,t){
+  var p=nearest(c.data,t);
+  var v=c.s.id==='state'?(p[1]?'On':'Off'):p[1].toFixed(c.s.dp)+' '+c.s.unit;
+  c.read.textContent=fmtTime(p[0])+'  '+v;
+}
+function hover(src,e){
+  if (task) return;
+  var t=src.chart.xAxis[0].toValue(src.chart.pointer.normalize(e).chartX);
+  charts.forEach(function(c){
+    var ax=c.chart.xAxis[0], p=nearest(c.data,t);
+    ax.removePlotLine('cursor');
+    ax.addPlotLine({id:'cursor',value:p[0],width:1,color:css('--text'),zIndex:4});
+    readout(c,t);
+  });
+}
+function metric(v,l){ return '<div class="metric"><b>'+v+'</b><span>'+l+'</span></div>'; }
+function metrics(o){
+  var flex=charts.filter(function(c){return !c.s.fixedPlot;});
+  var plots=flex.map(function(c){return Math.round(c.chart.plotHeight);});
+  var range=plots.length?(Math.min.apply(null,plots)+'–'+Math.max.apply(null,plots)+' px'):'–';
+  var plotSum=charts.reduce(function(a,c){return a+c.chart.plotHeight;},0);
+  var lv=charts.filter(function(c){return c.s.id==='level';})[0];
+  var res=lv?((lv.chart.yAxis[0].max-lv.chart.yAxis[0].min)/lv.chart.plotHeight*1000).toFixed(1)+' mm':'–';
+  $('metrics').innerHTML = metric(range,'Plot height') +
+    metric(layout.visible+' of '+charts.length,'Charts fully visible') +
+    metric(layout.overflow+' px','Scroll needed') +
+    metric(layout.used?Math.round(plotSum/layout.used*100)+'%':'–','Stack height that is data') +
+    metric(res,'Level change per 1 px') +
+    metric(lv?lv.chart.yAxis[0].tickPositions.length:'–','Level Y ticks') +
+    '<button id="toggle">Show / hide settings</button>';
+  $('toggle').onclick=function(){ document.body.classList.toggle('hide-panel'); refresh(); };
+}
+
+/* ---------- User test ----------
+   One level chart, plot height = the tested value. Width, scale and data shape
+   stay the same, so height is the variable that changes. */
+var KEY='aq-height-lab-4', AXIS_MAX=1.6, HIGH=0.9, SPILL=1.2;
+var TOL={read:0.05, start:30};          /* metres, minutes */
+var NEAR=0.06;                          /* near-miss gap, metres */
+var NAMES={read:'Read a value', spill:'Find the spill'};
+var HEIGHTS=[90,120,150,180];
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||[]; }catch(e){ return []; } }
+var results = load();
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(results)); }catch(e){} }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;} return a; }
+var practiceCount=0, queue=[], total=0, done=0, session=[], meta=null, participant=false;
+function intro(show){
+  document.body.classList.toggle('start',show);
+  document.querySelector('aside').inert=show; document.querySelector('main').inert=show;
+  $('introreport').hidden=!report; $('narrow').hidden=innerWidth>=1000;
+}
+function toCsv(rows,keys){
+  return [keys.join(',')].concat(rows.map(function(r){ return keys.map(function(x){
+    var v=String(r[x]); if(/^[=+@]|^-(?![\d.]+$)/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }).join(','); })).join('\n');
+}
+function lastReport(){ try{ return JSON.parse(localStorage.getItem(KEY+'-report')); }catch(e){ return null; } }
+var report=lastReport();
+function showReport(){
+  if (!report) return;
+  $('donetitle').textContent=report.complete?'Test complete':'Test stopped';
+  $('donetext').textContent=(report.complete?'Thank you. ':'This report is not complete. ')+'Select “Copy results”, then paste the text into a chat message to the person who sent you this test.';
+  $('report').value=report.text; $('copystate').textContent=''; $('copyreport').textContent='Copy results';
+  $('done').showModal(); $('copyreport').focus();
+}
+function buildReport(complete){
+  var head=['Chart height test v3',
+    'Participant: '+meta.who,
+    'Status: '+(complete?'complete':'stopped')+' ('+session.length+' of '+total+' trials)',
+    'Date: '+meta.at,
+    'Screen: '+screen.width+'x'+screen.height+', window: '+meta.win+', pixel ratio: '+meta.ratio,
+    'Chart width: '+meta.width+' px, scale: 0-'+AXIS_MAX+' m, Y tick: '+meta.tick+' px',
+    'Near-miss gap: '+NEAR+' m, tolerance: read '+TOL.read+' m, start '+TOL.start+' min',
+    '', ''].join('\n');
+  report={complete:complete, text:head+toCsv(session,['n','trial','height_px','correct','error','seconds','answer','truth'])};
+  try{ localStorage.setItem(KEY+'-report',JSON.stringify(report)); }catch(e){}
+  $('again').hidden=false;
+}
+
+/* Sample data: 48 hours at 5 minutes. A hump is {i: centre index, peak: metres}. */
+function stimulus(humps){
+  var d=[], phase=Math.random()*6.28;
+  for (var i=0;i<576;i++){
+    var v=0.35+0.04*Math.sin(i/70+phase)+(Math.random()-0.5)*0.012;
+    humps.forEach(function(h){
+      var w=Math.exp(-Math.pow((i-h.i)/30,2)/2);
+      v+=(h.peak-v)*w;
+    });
+    d.push([T0+i*3e5,+v.toFixed(3)]);
+  }
+  return d;
+}
+function between(a,b){ return a+Math.random()*(b-a); }
+function at(c){ return Math.round(c+between(-30,30)); }
+function makeTrial(type){
+  var q={type:type};
+  if (type==='spill'){
+    var real=Math.floor(Math.random()*3);
+    var hs=[96,288,480].map(function(c,k){ return {i:at(c),peak:k===real?SPILL+NEAR:SPILL-NEAR}; });
+    q.data=stimulus(hs); q.spill=hs[real]; q.near=hs.filter(function(h,k){return k!==real;});
+    q.start=q.data.filter(function(p){return p[1]>=SPILL;})[0][0]; q.truth=fmtTime(q.start);
+  } else {
+    var h1={i:at(170),peak:between(0.6,1.1)}, h2={i:at(410),peak:between(0.6,1.1)};
+    q.data=stimulus([h1,h2]);
+    var h=Math.random()<0.5?h1:h2; q.marks=[h.i+Math.round(between(-40,40))];
+    q.truth=q.data[q.marks[0]][1];
+  }
+  return q;
+}
+function drawStimulus(q,height){
+  destroy();
+  var width=Math.min(1200,$('stage').clientWidth-26), card=document.createElement('div'), head=document.createElement('header'),
+      title=document.createElement('strong'), host=document.createElement('div');
+  card.className='card'; head.style.height='28px'; title.textContent='Wet well level (m)'; head.append(title);
+  host.className='host'; card.append(head,host); $('stack').append(card);
+  $('frame').style.width=(width+18)+'px'; $('frame').style.height='auto';
+  var marks=(q.marks||[]).map(function(i){
+    return {value:q.data[i][0], width:3, color:css('--text'), zIndex:1,
+      label:{text:'READ HERE', rotation:0, align:'center', x:0, y:-8,
+        style:{color:css('--text'),fontSize:'13px',fontWeight:'600'}}}; });
+  var line=function(v,text,token){ return {value:v,color:css(token),width:1,dashStyle:'Dash',zIndex:2,
+    label:{text:text,align:'right',x:-4,y:-3,style:{color:css('--text'),fontSize:'10px'}}}; };
+  var chart=Highcharts.chart(host,{
+    chart:{type:'line',width:width,height:height+52,animation:false,backgroundColor:'transparent',spacing:[0,0,0,0],
+      marginTop:24,marginBottom:28,marginLeft:60,marginRight:16,style:{fontFamily:'"IBM Plex Mono",monospace'}},
+    title:{text:null},credits:{enabled:false},legend:{enabled:false},tooltip:{enabled:false},time:{useUTC:true},
+    accessibility:{description:'Wet well level in metres over 48 hours.'},
+    xAxis:{type:'datetime',min:q.data[0][0],max:q.data[575][0],tickPixelInterval:120,gridLineWidth:1,gridLineColor:css('--border'),
+      lineColor:css('--border-strong'),labels:{style:{color:css('--muted'),fontSize:'11px'}},plotLines:marks},
+    yAxis:{title:{text:null},min:0,max:AXIS_MAX,startOnTick:false,endOnTick:false,tickPixelInterval:meta.tick,
+      gridLineColor:css('--border'),labels:{style:{color:css('--muted'),fontSize:'11px'}},
+      plotLines:[line(SPILL,'Spill 1.200','--bs-danger'),line(HIGH,'High 0.900','--bs-warning')]},
+    plotOptions:{series:{animation:false,color:css('--data'),lineWidth:1.5,marker:{enabled:false,states:{hover:{enabled:false}}},
+      states:{hover:{enabled:false},inactive:{enabled:false}},turboThreshold:0}},
+    series:[{name:'Wet well level',data:q.data.map(function(p){return p.slice();})}]
+  });
+  charts.push({chart:chart});
+  host.addEventListener('click',answerClick);
+  meta.width=width;
+}
+
+function startTest(){
+  var heights=$('levels').value.split(',').map(Number).filter(function(v){return v>=30&&v<=600;});
+  if (!heights.length) heights=HEIGHTS;
+  var reps={read:Math.round(num('reps')), spill:Math.round(num('spills'))};
+  var types=Object.keys(NAMES).filter(function(t){return reps[t]>0;});
+  if (!types.length){ types=['read']; reps.read=2; }
+  queue=[];
+  heights.forEach(function(h){ types.forEach(function(t){ for(var r=0;r<reps[t];r++) queue.push({h:h,type:t}); }); });
+  shuffle(queue); total=queue.length; done=0; session=[];
+  practiceCount=types.length;
+  queue=types.map(function(t,k){ return {h:180,type:t,practice:k+1}; }).concat(queue);
+  meta={who:$('who').value.trim()||anonymous, at:new Date().toISOString(), win:innerWidth+'x'+innerHeight,
+    ratio:window.devicePixelRatio, tick:num('tick'), width:0};
+  current=null; document.body.classList.add('tasking','hide-panel'); ready();
+}
+function bar(text,kicker){
+  var el=$('taskbar'), p=document.createElement('div'); el.className='on'; el.textContent=''; p.className='prompt';
+  [[kicker,'kicker'],[text,'question']].forEach(function(x){ if(!x[0]) return;
+    var span=document.createElement('span'); span.className=x[1]; span.textContent=x[0]; p.append(span); });
+  el.append(p);
+}
+function label(q){ return (q.practice?'Practice '+q.practice+' of '+practiceCount:'Task '+(done+1)+' of '+total)+' · '+NAMES[q.type]; }
+function button(text,fn,primary){ var b=document.createElement('button'); b.textContent=text; if(primary)b.className='primary';
+  b.onclick=fn; $('taskbar').append(b); return b; }
+function stopButton(){ button('Stop test',function(){endTest(false);}); }
+function ready(){
+  task=null;
+  if (!queue.length) return endTest(true);
+  destroy();
+  var q=queue[0], first=!q.practice&&done===0;
+  bar(first?'Practice is complete. The next answers count. Select “Show chart” when you are ready.'
+    :'Select “Show chart” when you are ready.', label(q));
+  button('Show chart',run,true).focus(); stopButton();
+}
+function endTest(complete){
+  task=null; queue=[]; document.body.classList.remove('tasking','hide-panel');
+  $('taskbar').className='';
+  render(); summary();
+  if (participant) intro(true);
+  if (session.length){ buildReport(complete); showReport(); }
+}
+function run(){
+  var q=Object.assign(queue.shift()); Object.assign(q,makeTrial(q.type));
+  drawStimulus(q,q.h);
+  task=q;
+  if (q.type==='spill'){
+    bar('The level went above the spill line one time. Select the point on the chart where it first went above.',label(q));
+    button('I cannot find it',function(){ answer('not found',false,''); });
+  } else {
+    bar('What is the level where the data line crosses the solid READ HERE line? Type a value in metres.',label(q));
+    var inp=document.createElement('input'); inp.type='number'; inp.step='0.01'; inp.min=0; inp.max=AXIS_MAX;
+    inp.placeholder='for example 0.45'; inp.setAttribute('aria-label','Level in metres'); $('taskbar').append(inp);
+    var go=function(){ var v=parseFloat(inp.value);
+      if(isNaN(v)||v<0||v>AXIS_MAX){ inp.placeholder='0 to '+AXIS_MAX; inp.value=''; inp.focus(); return; }
+      var e=Math.abs(v-q.truth); answer(v,e<=TOL.read+1e-9,e.toFixed(3)); };
+    button('Submit',go,true); inp.onkeydown=function(e){ if(e.key==='Enter') go(); };
+    inp.focus({preventScroll:true});
+  }
+  stopButton();
+  q.t0=performance.now();
+}
+/* Spill: correct = clicked inside the real event. Error = minutes from its start. */
+function answerClick(e){
+  if (!task || task.type!=='spill') return;
+  var ch=charts[0].chart, ev=ch.pointer.normalize(e), x=ev.chartX-ch.plotLeft;
+  if (x<0 || x>ch.plotWidth) return;
+  var t=ch.xAxis[0].toValue(ev.chartX), i=(t-T0)/3e5;
+  var found=Math.abs(i-task.spill.i)<=48;
+  var off=found?Math.round((t-task.start)/6e4):'';
+  answer(fmtTime(t),found,off);
+}
+function answer(value,ok,err){
+  var q=task; if (!q) return; task=null;
+  if (q.practice){
+    var msg=ok?'Correct.':'Not correct.';
+    if (q.type==='read') msg+=' The value was '+q.truth.toFixed(2)+' m. An answer within '+TOL.read+' m is correct.';
+    if (q.type==='spill') msg+=' The level first went above the spill line at '+q.truth+'.'+(ok&&Math.abs(err)>TOL.start?' You selected the correct event, but not its start.':'');
+    bar(msg,label(q)); button('Continue',ready,true).focus(); stopButton(); return;
+  }
+  done++;
+  var entry={participant:meta.who, n:done, trial:q.type, height_px:q.h, correct:ok?1:0, error:err,
+    seconds:((performance.now()-q.t0)/1000).toFixed(2), answer:value, truth:q.truth, at:new Date().toISOString()};
+  results.push(entry); session.push(entry); save(); summary(); ready();
+}
+function median(a){ if(!a.length) return null; a.sort(function(x,y){return x-y;}); var m=a.length>>1;
+  return a.length%2?a[m]:(a[m-1]+a[m])/2; }
+function summary(){
+  if (!results.length){ $('summary').innerHTML='<p class="help">No results. Select “Start test” in the settings panel.</p>'; return; }
+  var g={};
+  results.forEach(function(r){ (g[r.height_px]=g[r.height_px]||[]).push(r); });
+  var f=function(v,d){ return v===null?'–':v.toFixed(d); };
+  var of=function(a){ return a.length?a.filter(function(r){return r.correct;}).length+' of '+a.length:'–'; };
+  var html='<table><thead><tr><th>Plot height</th><th>Spill found</th><th>Median start error (min)</th><th>Read correct</th><th>Median read error (m)</th><th>Median time (s)</th></tr></thead><tbody>';
+  Object.keys(g).sort(function(a,b){return a-b;}).forEach(function(k){
+    var a=g[k], t=function(n){ return a.filter(function(r){return r.trial===n;}); };
+    html+='<tr class="mono"><td>'+Number(k)+' px</td><td>'+of(t('spill'))+'</td><td>'+
+      f(median(t('spill').filter(function(r){return r.error!=='';}).map(function(r){return Math.abs(r.error);})),0)+'</td><td>'+
+      of(t('read'))+'</td><td>'+f(median(t('read').map(function(r){return +r.error;})),3)+'</td><td>'+
+      f(median(a.map(function(r){return +r.seconds;})),1)+'</td></tr>';
+  });
+  $('summary').innerHTML=html+'</tbody></table><p class="help">All participants in this browser are combined. Practice tasks are not included.</p>';
+}
+function copy(text){
+  var show=function(){ var o=$('out'); o.hidden=false; o.value=text; o.select(); };
+  show();
+  try{ navigator.clipboard.writeText(text).catch(function(){}); }catch(e){}
+  $('out').scrollIntoView({block:'nearest'});
+}
+$('copycsv').onclick=function(){
+  if (!results.length) return copy('No results.');
+  copy(toCsv(results,Object.keys(results[0])));
+};
+$('copyreport').onclick=function(){
+  var btn=this, box=$('report');
+  var ok=function(){ btn.textContent='Copied'; $('copystate').textContent='Now paste the results into your chat.'; };
+  var manual=function(){ box.focus(); box.select(); var done=false;
+    try{ done=document.execCommand('copy'); }catch(e){}
+    if (done) ok(); else $('copystate').textContent='Copy did not work. Press Ctrl+C (Mac: Cmd+C).'; };
+  try{ navigator.clipboard.writeText(box.value).then(ok,manual); }catch(e){ manual(); }
+};
+$('closex').onclick=$('close2').onclick=function(){ $('done').close(); };
+$('again').onclick=showReport; $('again').hidden=!report;
+var anonymous='P-'+Math.random().toString(36).slice(2,6).toUpperCase();
+$('introstart').onclick=function(){
+  participant=true; intro(false);
+  startTest();
+  var first=$('taskbar').querySelector('button'); if(first) first.focus();
+};
+$('start').onclick=function(){ participant=false; startTest(); };
+$('introreport').onclick=showReport;
+$('organiser').onclick=function(){ participant=false; intro(false); render(); };
+$('tointro').onclick=function(){ intro(true); };
+addEventListener('resize',function(){ $('narrow').hidden=innerWidth>=1000; });
+var armed=false;
+$('clear').onclick=function(){
+  if (!armed){ armed=true; this.textContent='Select again to clear'; var b=this;
+    setTimeout(function(){armed=false;b.textContent='Clear results';},3000); return; }
+  armed=false; this.textContent='Clear results'; results=[]; save(); summary(); $('out').hidden=true;
+};
+function developerCode(){
+  var o=settings(); var L=computeHeights(o);
+  var css=['.chart-stack { --area: 100dvh; }'].concat(o.charts.map(function(c,i){
+    return '.chart--'+c.id+' { height: '+chartCss(o,L,c,i,'var(--area)')+'; }'; }));
+  return '/* CSS for these charts and settings: '+o.charts.map(function(c){return c.id;}).join(', ')+'.\n'+
+    '   '+L.reserved+'px = app header, card headers, gaps, margins, time axis and fixed charts.\n'+
+    '   Calculate it again if the number of charts changes. */\n'+css.join('\n')+
+    '\n\n// Highcharts: do not set chart.height\nconst chart = Highcharts.chart(el, {\n'+
+    '  chart: { marginTop: '+L.top+', marginBottom: '+L.rows[0].bottom+', marginLeft: 60, marginRight: 16, spacing: [0,0,0,0] }\n'+
+    '  // marginBottom is '+L.rows.map(function(x){return x.bottom;}).join(', ')+' px, from the first chart to the last\n});\n'+
+    'new ResizeObserver(() => chart.reflow()).observe(el);';
+}
+$('copycfg').onclick=function(){ copy(developerCode()); };
+
+/* ---------- Wiring ---------- */
+SERIES.forEach(function(s){
+  var l=document.createElement('label'), c=document.createElement('input'); c.type='checkbox'; c.checked=s.on;
+  c.onchange=function(){ s.on=c.checked; refresh(); };
+  l.append(c,document.createTextNode(' '+s.name)); $('series').append(l);
+});
+function modeUI(){
+  var fixed=$('mode').value==='fixed';
+  document.querySelectorAll('.a').forEach(function(e){e.style.display=fixed?'none':'';});
+  document.querySelectorAll('.f').forEach(function(e){e.style.display=fixed?'':'none';});
+}
+function refresh(){ if (task || queue.length) return; modeUI(); render(); }
+['mode','min','max','fixed','weights','range','axis','tick','head','gap','thresholds','bands','chrome'].forEach(function(id){
+  $(id).addEventListener('change',refresh); });
+$('preset').onchange=function(){ var v=this.value.split('x'); if(v.length===2){ $('vw').value=v[0]; $('vh').value=v[1]; } refresh(); };
+['vw','vh'].forEach(function(id){ $(id).addEventListener('change',function(){ $('preset').value='custom'; refresh(); }); });
+$('theme').onclick=function(){
+  var r=document.documentElement, dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  r.dataset.theme=dark?'light':'dark'; refresh();
+};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',refresh);
+var rt; window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(function(){
+  if ($('preset').value==='window') resize(); },100); });
+Highcharts.setOptions({lang:{thousandsSep:','}});
+modeUI(); render(); summary(); intro(true);
+})();
+</script>
+</body>
+</html>
